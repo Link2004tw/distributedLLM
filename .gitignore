@@ -24,6 +24,8 @@ mock_lb.py
 # Binary assets / images
 *.jpg
 *.png
+!/GPU Worker Load Balancing.png
+!/Query Processing Pipeline.png
 *.jpeg
 
 # Ignored files
@@ -41,3 +43,5 @@ lb/nginx/
 # IDE settings
 .vscode/
 .idea/
+
+pending_requests.json

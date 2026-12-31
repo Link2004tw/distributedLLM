@@ -176,8 +176,8 @@ async def check_worker_health(worker: WorkerState) -> bool:
             worker.last_health_check = time.time()
             worker.consecutive_failures = 0
             return True
-    except Exception:
-        logger.debug("Health check failed for worker %s: %s", worker.worker_id)
+    except Exception as e:
+        logger.debug("Health check failed for worker %s: %s", worker.worker_id, e)
         worker.consecutive_failures += 1
     return False
 
@@ -333,8 +333,8 @@ async def reassign_pending_requests():
             if resp.status_code == 200:
                 routing_state.reassigned_requests += 1
                 continue
-        except Exception:
-            logger.debug("Reassignment request failed for %s: %s", req.query[:50])
+        except Exception as e:
+            logger.debug("Reassignment request failed for %s: %s", req.query[:50], e)
         req.attempts += 1
         req.failed_workers.add(worker.worker_id)
         if req.attempts < MAX_REASSIGN_ATTEMPTS:
@@ -450,7 +450,7 @@ async def handle_query(request: QueryRequest):
 
 
 @app.post("/worker/unhealthy")
-async def mark_worker_unhealthy(data: dict):
+async def mark_worker_unhealthy_endpoint(data: dict):
     worker_id = data.get("worker_id")
     if worker_id and worker_id in workers:
         workers[worker_id].healthy = False

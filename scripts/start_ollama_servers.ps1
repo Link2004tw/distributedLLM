@@ -1,10 +1,11 @@
 param(
     [int]$Count = 4,
-    [int]$StartPort = 11434
+    [int]$StartPort = 11434,
+    # ollama.exe in the default per-user install location; override as needed
+    [string]$OllamaPath = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe",
+    # where the Ollama model files live; override as needed
+    [string]$BaseModelsDir = ".\ollama_models"
 )
-
-$OllamaPath = "C:\Users\Link\AppData\Local\Programs\Ollama\ollama.exe"
-$BaseModelsDir = "E:\coding\python\distributed\ollama_models"
 
 Write-Host "=== Starting $Count Ollama Servers ===" -ForegroundColor Cyan
 
@@ -26,7 +27,7 @@ for ($i = 1; $i -le $Count; $i++) {
 
 Write-Host ""
 Write-Host "=== Ollama Servers Running ===" -ForegroundColor Cyan
-Write-Host "Ports: $StartPort through $((Get-Command $OllamaPath; $StartPort + $Count - 1))" -ForegroundColor Green
+Write-Host "Ports: $StartPort through $($StartPort + $Count - 1)" -ForegroundColor Green
 Write-Host ""
 Write-Host "Test with:" -ForegroundColor Yellow
 for ($i = 1; $i -le $Count; $i++) {

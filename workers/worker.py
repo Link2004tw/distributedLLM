@@ -68,7 +68,7 @@ class QueryResult:
 def get_gpu_info() -> dict:
     try:
         result = subprocess.run(
-            ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw",
+            ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,name",
              "--format=csv,noheader,nounits"],
             capture_output=True, text=True, timeout=5
         )
@@ -79,11 +79,13 @@ def get_gpu_info() -> dict:
                 "memory_used_mb": int(parts[1]),
                 "memory_total_mb": int(parts[2]),
                 "temperature_c": int(parts[3]),
-                "power_watts": float(parts[4]) if len(parts) > 4 else 0.0
+                "power_watts": float(parts[4]) if len(parts) > 4 else 0.0,
+                "gpu_name": parts[5].strip() if len(parts) > 5 else "unknown"
             }
-    except Exception:
+    except Exception as e:
         logger.debug("Failed to query nvidia-smi GPU info: %s", e)
-    return {"gpu_utilization": 0, "memory_used_mb": 0, "memory_total_mb": 6144, "temperature_c": 0, "power_watts": 0.0}
+    return {"gpu_utilization": 0, "memory_used_mb": 0, "memory_total_mb": 0,
+            "temperature_c": 0, "power_watts": 0.0, "gpu_name": "none"}
 
 
 def get_cache_key(query: str, top_k: int) -> str:
@@ -376,7 +378,7 @@ async def startup_event():
             json={"worker_id": WORKER_ID, "port": WORKER_PORT},
         )
     except Exception:
-        logger.warning("Failed to register worker %s with master at %s", WORKER_ID)
+        logger.warning("Failed to register worker %s with master at %s", WORKER_ID, MASTER_NODE_URL)
 
 
 @app.on_event("shutdown")
@@ -491,9 +493,9 @@ async def health_check():
 async def gpu_stats():
     gpu_info = get_gpu_info()
     memory_used = gpu_info.get("memory_used_mb", 0)
-    memory_total = gpu_info.get("memory_total_mb", 6144)
+    memory_total = gpu_info.get("memory_total_mb", 0)
     return {
-        "gpu_name": "NVIDIA GeForce RTX 3060 Laptop",
+        "gpu_name": gpu_info.get("gpu_name", "none"),
         "utilization_percent": gpu_info.get("gpu_utilization", 0),
         "memory_used_mb": memory_used,
         "memory_total_mb": memory_total,

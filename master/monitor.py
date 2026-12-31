@@ -88,8 +88,8 @@ async def notify_load_balancer_worker_added(worker_id: str, host: str, port: int
                 f"{LOAD_BALANCER_URL}/workers/add",
                 json={"worker_id": worker_id, "host": host, "port": port}
             )
-    except Exception:
-        logger.debug("Failed to notify load balancer of new worker %s: %s", worker_id)
+    except Exception as e:
+        logger.debug("Failed to notify load balancer of new worker %s: %s", worker_id, e)
 
 
 @app.post("/register")
